@@ -155,9 +155,29 @@ exports.Prisma.OrderScalarFieldEnum = {
   userId: 'userId',
   total: 'total',
   status: 'status',
+  paymentStatus: 'paymentStatus',
   shippingAddress: 'shippingAddress',
+  stripeCheckoutSessionId: 'stripeCheckoutSessionId',
+  stripePaymentIntentId: 'stripePaymentIntentId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
+};
+
+exports.Prisma.OrderItemScalarFieldEnum = {
+  id: 'id',
+  orderId: 'orderId',
+  productId: 'productId',
+  productName: 'productName',
+  productImage: 'productImage',
+  quantity: 'quantity',
+  unitPrice: 'unitPrice',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.StripeEventScalarFieldEnum = {
+  id: 'id',
+  type: 'type',
+  processedAt: 'processedAt'
 };
 
 exports.Prisma.CartScalarFieldEnum = {
@@ -221,6 +241,8 @@ exports.Prisma.ModelName = {
   Product: 'Product',
   Category: 'Category',
   Order: 'Order',
+  OrderItem: 'OrderItem',
+  StripeEvent: 'StripeEvent',
   Cart: 'Cart',
   CartItem: 'CartItem',
   Address: 'Address',
