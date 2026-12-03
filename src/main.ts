@@ -1,5 +1,8 @@
+
 import { ValidationPipe } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
+import type { CorsOptions } from "cors";
+
 import { AppModule } from "./app.module.js";
 
 async function bootstrap() {
@@ -7,16 +10,24 @@ async function bootstrap() {
     rawBody: true,
   });
 
-  const frontendOrigins = (
-    process.env.FRONTEND_URLS ??
-    "http://localhost:3000"
+  // Get allowed frontend origins from environment variables
+  const allowedOrigins = (
+    process.env.FRONTEND_URLS ?? "http://localhost:3000"
   )
     .split(",")
     .map((origin) => origin.trim())
     .filter(Boolean);
 
-  app.enableCors({
-    origin: frontendOrigins,
+  // CORS configuration
+  const corsOptions: CorsOptions = {
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(null, false);
+      }
+    },
+
     methods: [
       "GET",
       "HEAD",
@@ -26,17 +37,23 @@ async function bootstrap() {
       "DELETE",
       "OPTIONS",
     ],
+
     allowedHeaders: [
       "Content-Type",
       "Authorization",
       "stripe-signature",
     ],
+
     credentials: true,
     optionsSuccessStatus: 204,
-  });
+  };
 
+  app.enableCors(corsOptions);
+
+  // Global API prefix
   app.setGlobalPrefix("api");
 
+  // Global validation
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
@@ -44,7 +61,7 @@ async function bootstrap() {
     }),
   );
 
-  await app.listen(process.env.PORT ?? 3001);
+  await app.listen(process.env.PORT ?? 3000);
 }
 
 bootstrap();
