@@ -8,16 +8,16 @@ async function bootstrap() {
     rawBody: true,
   });
 
-  // Always allow local frontend
+  // Allowed frontend origins
   const allowedOrigins = [
     "http://localhost:3000",
-
     ...(process.env.FRONTEND_URLS ?? "")
       .split(",")
       .map((origin) => origin.trim())
       .filter(Boolean),
   ];
 
+  // CORS configuration
   app.enableCors({
     origin: allowedOrigins,
     methods: [
@@ -38,8 +38,10 @@ async function bootstrap() {
     optionsSuccessStatus: 204,
   });
 
+  // API prefix
   app.setGlobalPrefix("api");
 
+  // Global validation
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
@@ -47,6 +49,7 @@ async function bootstrap() {
     }),
   );
 
+  // Start server
   await app.listen(process.env.PORT ?? 3000);
 }
 
