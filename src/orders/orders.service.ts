@@ -90,4 +90,32 @@ export class OrdersService {
       order: deletedOrder,
     };
   }
+
+
+  // Get order by Stripe Checkout Session ID (authenticated customer)
+async findMyOrderBySessionId(
+  sessionId: string,
+  userId: number,
+) {
+  const order = await this.prisma.order.findFirst({
+    where: {
+      stripeCheckoutSessionId: sessionId,
+      userId,
+    },
+    include: {
+      items: true,
+    },
+  });
+
+  if (!order) {
+    throw new NotFoundException('Order not found');
+  }
+
+  return {
+    message: 'Order retrieved successfully',
+    order,
+  };
 }
+}
+
+

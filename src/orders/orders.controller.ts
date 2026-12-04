@@ -29,7 +29,29 @@ interface AuthenticatedRequest {
 
 @Controller('orders')
 export class OrdersController {
-  constructor(private readonly ordersService: OrdersService) {}
+  constructor(
+    private readonly ordersService: OrdersService,
+  ) {}
+
+  // Get logged-in customer's orders
+  @UseGuards(JwtAuthGuard)
+  @Get('my-orders')
+  findMyOrders(@Req() req: AuthenticatedRequest) {
+    return this.ordersService.findMyOrders(req.user.sub);
+  }
+
+  // Get logged-in customer's order using Stripe session ID
+  @UseGuards(JwtAuthGuard)
+  @Get('my-orders/session/:sessionId')
+  findMyOrderBySessionId(
+    @Param('sessionId') sessionId: string,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return this.ordersService.findMyOrderBySessionId(
+      sessionId,
+      req.user.sub,
+    );
+  }
 
   // Create a new order
   @Post()
@@ -41,13 +63,6 @@ export class OrdersController {
   @Get()
   findAll() {
     return this.ordersService.findAll();
-  }
-
-  // Get logged-in customer's orders
-  @UseGuards(JwtAuthGuard)
-  @Get('my-orders')
-  findMyOrders(@Req() req: AuthenticatedRequest) {
-    return this.ordersService.findMyOrders(req.user.sub);
   }
 
   // Get one order by ID
